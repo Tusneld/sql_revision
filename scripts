@@ -467,9 +467,10 @@ ON c.id = o.customer_id
 
 /*
 ============================================================
-LEFT ANTI JOIN
+ADVANCED JOIN - LEFT ANTI JOIN
 =============================================================
- - Returns all row from left that has no match in right
+ - Returns all row from left that has no match in right table
+ - It is used when you are Checking for Existence 'Filtering'.
 */
 -- Get all customers who have't place any order
 SELECT *
@@ -477,3 +478,26 @@ FROM customers AS c
 LEFT JOIN orders AS o 
 ON c.id = o.customer_id
 WHERE o.customer_id IS NULL
+
+-- Get all orders without matching customers
+SELECT * 
+FROM customers AS c
+RIGHT JOIN orders AS o 
+ON c.id = o.customer_id
+WHERE c.id IS NULL
+
+-- Using the left join
+-- Get all orders without matching customers
+SELECT *
+FROM orders AS o
+LEFT JOIN customers AS c
+ON o.customer_id = c.id
+WHERE c.id IS NULL;
+
+/*
+============================================================
+ADVANCED JOIN - RIGHT ANTI JOIN
+=============================================================
+ - Returns rows from right that has no match in left table
+*/
+-- Get all orders without marching customers.
