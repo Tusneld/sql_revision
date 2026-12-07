@@ -501,3 +501,8 @@ ADVANCED JOIN - RIGHT ANTI JOIN
  - Returns rows from right that has no match in left table
 */
 -- Get all orders without marching customers.
+SELECT *
+FROM customers AS c
+RIGHT JOIN orders AS o
+ON c.id = o.customer_id 
+WHERE c.id IS NULL;
