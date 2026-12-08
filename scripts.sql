@@ -506,3 +506,231 @@ FROM customers AS c
 RIGHT JOIN orders AS o
 ON c.id = o.customer_id 
 WHERE c.id IS NULL;
+
+/*
+============================================================
+ADVANCED JOIN - FULL ANTI JOIN
+=============================================================
+ - Returns only rows that don't match in either tables.
+ - Used to check Existence 'Filtering'.
+*/
+-- Find customers without orders and orders without customers.
+SELECT *
+FROM orders AS o
+FULL JOIN customers AS c
+ON c.id = o.customer_id
+WHERE c.id IS NULL OR o.customer_id IS NULL
+
+-- Get all customers along with their orders, but only for
+-- customers who have placed an order (Without using INNER JOIN)
+SELECT *  
+FROM customers AS c 
+LEFT JOIN orders AS o
+ON c.id = o.customer_id
+WHERE o.customer_id IS NOT NULL
+
+/*
+============================================================
+ADVANCED JOIN - CROSS JOIN
+=============================================================
+ - Combines every row from left with every row from right 
+ - All possible combinations - cartersian join
+*/
+-- Generate all possible combinations of customers and orders.
+SELECT * 
+FROM customers
+CROSS JOIN orders
+
+/*
+============================================================
+MULTI JOINS
+=============================================================
+ - Using SalesDB, Retrieve a list of all orders, along with the
+ related customer, product, and employee details
+ For each order, display:
+ - Order ID
+ - Customer's name
+ - Product name
+ - Sales amount
+ - Product price
+ - Salesperson's name
+*/
+USE SalesDB
+GO
+
+SELECT 
+	o.OrderID,
+	o.Sales,
+	c.FirstName AS CustomerFirstName,
+	c.LastName AS CustomerLastName,
+	p.Product AS ProductName,
+	p.Price,
+	e.FirstName AS EmployeeFirstName,
+	e.LastName AS EmployeeLastName
+FROM Sales.Orders AS o
+LEFT JOIN Sales.Customers AS c
+ON o.CustomerID = c.CustomerID
+LEFT JOIN Sales.Products AS p
+ON o.ProductID = p.ProductID
+LEFT JOIN Sales.Employees AS e
+ON o.SalesPersonID = e.EmployeeID
+
+/*
+============================================================
+SET OPERATORS
+=============================================================
+RULES OF SET OPERATORS:
+  1. SQL CLAUSES
+   - Set Operator can be used almost in all clauses
+   WHERE | JOIN | GROUP BY | HAVING
+   - ORDER BY is allowed only once at the end of query
+  2. NUMBER OF COLUMNS
+   - The number of columns in each query must be the same
+  3. DATA TYPES
+   - Data types of column in each query must be compatible
+  4. ORDER OF COLUMNS
+   - The order of columns in each query must be same
+  5. COLUMN ALIASES
+   - The column names in the result set are determined by 
+   the column names specified in the first query.
+  6. CORRECT COLUMNS
+   - Even if all rules are met and SQL shows no errors,
+   the result may be incorrect
+   - Incorrect column selection leads to inaccurate results.
+*/
+ /*
+============================================================
+SET OPERATOR - UNION
+=============================================================
+ - Returns all district rows from both queries.
+ - Removes duplicate rows from the result.
+ */
+ -- Combine the data from employees and customers into one table
+ -- ORDER OF QUERIES: The order of queries in a union operation 
+ -- does not affect the result
+ SELECT 
+ FirstName,
+ LastName
+ FROM Sales.Customers
+ UNION
+ SELECT
+ FirstName,
+ LastName
+ FROM Sales.Employees 
+
+ /*
+============================================================
+SET OPERATOR - UNION ALL
+=============================================================
+ - Returns all rows from both queries,including duplicates.
+ UNION ALL is genarally faster than UNION.
+ - Use UNION ALL if you're confident there are no duplicates
+ - Use UNION ALL to find duplicates and quality issues
+ - Returns All rows, including duplicates.
+ */
+ -- Combines the data from employees and customers into one table, including duplicates
+ SELECT 
+ FirstName,
+ LastName
+ FROM Sales.Customers
+ UNION ALL
+ SELECT
+ FirstName,
+ LastName
+ FROM Sales.Employees 
+
+ /*
+============================================================
+SET OPERATOR - EXCEPT(minus)
+=============================================================
+ - Returns all distinct rows from the first query that are not 
+ found in the second query.
+ - It is the only set operator where the order of queies affects 
+ the final result
+ - Returnss unique rows in 1st table taht are not in 2nd table.
+*/
+-- Find the employees who are not customers at the same time
+ SELECT 
+ FirstName,
+ LastName
+ FROM Sales.Employees
+ EXCEPT
+ SELECT
+ FirstName,
+ LastName
+ FROM Sales.Customers
+
+ /*
+============================================================
+SET OPERATOR - INTERSECT
+=============================================================
+ - Returns only the rows that are common in both queries.
+ - Returns common rows between two tables.
+*/
+-- Find the employees, who are also customers.
+ SELECT 
+ FirstName,
+ LastName
+ FROM Sales.Employees
+ INTERSECT
+ SELECT
+ FirstName,
+ LastName
+ FROM Sales.Customers
+
+
+ /*
+==========================================================
+UNION USE CASES - COMBINE INFORMATION
+=============================================================
+ - Combine similar inforamtion before analyzing the data
+*/
+-- Orders are stored in separate tables (Orders and OrderArchive).
+-- Combine all orders into one report without duplicates.
+-- BEST PRACTICES: Never use an asterisk(*) to combine tables; list needed columns instead.
+--SOURCE FLAG: Inlude additional column to indicate the source of ach row.
+SELECT 
+'Orders'AS SourceTable,
+ [OrderID]
+      ,[ProductID]
+      ,[CustomerID]
+      ,[SalesPersonID]
+      ,[OrderDate]
+      ,[ShipDate]
+      ,[OrderStatus]
+      ,[ShipAddress]
+      ,[BillAddress]
+      ,[Quantity]
+      ,[Sales]
+      ,[CreationTime]
+FROM Sales.Orders
+UNION
+SELECT 
+'OrdersArchieve' AS SourceTable,
+ [OrderID]
+      ,[ProductID]
+      ,[CustomerID]
+      ,[SalesPersonID]
+      ,[OrderDate]
+      ,[ShipDate]
+      ,[OrderStatus]
+      ,[ShipAddress]
+      ,[BillAddress]
+      ,[Quantity]
+      ,[Sales]
+      ,[CreationTime]
+FROM Sales.OrdersArchive
+ORDER BY OrderID
+
+
+ /*
+============================================================
+SET OPERATOR - EXCEPT : DELTA DETECTION
+=============================================================
+ - Identifying the differences or changes(delta) between
+ two batches of data.
+ - DATA COMPLETENESS CHECK : EXCEPT operator can be used to compare tables
+  to detect discrepancies between databases.
+*/
+
+
