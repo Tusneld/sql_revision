@@ -723,7 +723,7 @@ FROM Sales.OrdersArchive
 ORDER BY OrderID
 
 
- /*
+  /*
 ============================================================
 SET OPERATOR - EXCEPT : DELTA DETECTION
 =============================================================
@@ -731,6 +731,174 @@ SET OPERATOR - EXCEPT : DELTA DETECTION
  two batches of data.
  - DATA COMPLETENESS CHECK : EXCEPT operator can be used to compare tables
   to detect discrepancies between databases.
+  
 */
+
+ /*
+============================================================
+SET OPERATORS
+=============================================================
+ - Combine the results of multiple queries into a single result set
+ - RULES: - Same number of cilumns, data tyoes, orders of columns
+          - 1st query controls columns names.
+ - USE CASES: - Combine Information (UNION + UNION ALL)
+              - Delta Detection (EXCEPT)
+			  - Data Completeness Check (EXCEPT)
+			  - In Logic in Data pipeline to identify new added data on the pipeline(EXCEPT)
+*/
+
+
+ /*
+============================================================
+ROW-LEVEL SQL FUNCTION
+=============================================================
+ - FUNCTIONS - Is a built-in SQL code, that accepts an input value, process it, 
+ and returns an output value; Single low functions and multi low functions
+ - NESTED FUNCTIONS - Function used inside another function
+
+ TYPES OF SQL FUNCTIONS
+                       : Single-Row Functions (Row-Level -Calculations
+					                         - String Functions
+											 - Numeric Functions
+											 - Date & Time Functions
+											 - NULL Functions
+					   : Multi-Row Functions (Aggregations)
+					                          - Aggregate Functions (Basic)
+											  - Window Functions (Advanced)
+
+*/
+
+
+
+ /*
+============================================================
+STRING FUNCTIONS
+=============================================================
+ - CATEGORIES:
+              -MANIPULATION
+			               - CONCAT
+						   - UPPER
+						   - LOWER
+						   - TRIM
+						   - REPLACE
+
+				- CALCUALTION
+				             - LEN
+			    - STRING EXTRACTION
+				                  - LEFT
+								  - RIGHT
+								  - SUBSTRING
+*/
+
+
+ /*
+============================================================
+MANIPULATION : CONCAT 
+=============================================================
+ - Combines multiples strings into one
+*/
+-- Concatenate first name and country into one column
+SELECT 
+	first_name,
+	country,
+	CONCAT(first_name, ' ', country) AS name_country
+FROM customers;
+
+
+ /*
+============================================================
+MANIPULATION - LOWER & UPPER
+=============================================================
+ - UPPER - Converts all characters to uppercase
+ - LOWER - Converts all character to lowercase
+*/
+-- Transform the customers's first name to uppercase.
+SELECT 
+	first_name,
+	country,
+	CONCAT(first_name, ' ', country) AS name_country,
+	LOWER(first_name) AS low_name,
+	UPPER(first_name) AS up_name
+FROM customers;
+
+ /*
+============================================================
+MANIPULATION - TRIM
+=============================================================
+ - Removes Leading and Trailing spaces
+*/
+-- Find customers whose first name contains leading or trailing spaces
+SELECT
+     first_name, 
+	 LEN(first_name) AS len_name,
+	 LEN(TRIM(first_name)) AS lrn_trim_name,
+	 LEN(first_name) - LEN(TRIM(first_name)) AS flag
+FROM customers
+-- WHERE LEN(first_name) != LEN(TRIM(first_name))
+-- WHERE  first_name != TRIM(first_name)
+
+ /*
+============================================================
+MANIPULATION - REPLACE
+=============================================================
+ - Replaces specific character with a new character
+*/
+-- Removes dashes (-) from a phone number
+SELECT
+'123-456-7890' AS phone,
+REPLACE('123-456-7890', '-', '') AS clean_phone
+
+-- Replace File Extence from txt to csv
+SELECT
+'report.txt',
+REPLACE('report.txt', 'txt', 'csv')
+
+SELECT
+'report.txt' AS old_filename,
+REPLACE('report.txt', '.txt', '.csv') AS new_filename
+
+ /*
+============================================================
+CALCULATION - LEN
+=============================================================
+ - Counts how many characters
+*/
+-- Calculate the length of each customers'ss first name.
+SELECT
+ first_name,
+ LEN(first_name) AS len_name
+FROM customers
+
+ /*
+============================================================
+STRING FUCTION - LEFT & RIGHT
+=============================================================
+ - LEFT extracts specific number of characters form the start.
+ - RIGHT extracts specific number of character from the end
+*/
+-- Retrieve the first two characters of each first name.
+SELECT
+ first_name,
+ LEFT(TRIM(first_name), 2) AS first_2_char
+FROM customers
+
+-- Retrieve the last two characters of each first name.
+SELECT
+ first_name,
+ LEFT(TRIM(first_name), 2) AS first_2_char,
+ RIGHT(TRIM(first_name), 2) AS last_2_char
+FROM customers
+
+ /*
+============================================================
+STRING FUNCTION - SUBSTRING
+=============================================================
+ - Extracts a part of string at a specified position.
+*/
+-- Retrieve a list of customers's first names after removing the first character
+SELECT 
+  first_name, 
+  SUBSTRING(TRIM(first_name), 2, LEN(first_name)) AS sub_name
+FROM customers
 
 
