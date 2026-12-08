@@ -1,5 +1,5 @@
 USE MyDatabase
--- Rerieve All Customer Data
+-- Retrieve All Customer Data
 SELECT *
 FROM customers
 
