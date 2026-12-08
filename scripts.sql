@@ -15,7 +15,7 @@ SELECT
 FROM customers
 
 --WHERE - Filters your data based on a condition
--- Used ti filter the data before aggregation
+-- Used to filter the data before aggregation
 -- Retrieve customers with a score not equal to 0
 SELECT *
 FROM customers
